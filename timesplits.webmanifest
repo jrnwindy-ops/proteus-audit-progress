@@ -1,0 +1,29 @@
+{
+  "id": "/timesplits.html",
+  "name": "Proteus Time Splits",
+  "short_name": "Time Splits",
+  "description": "Monthly time split confirmation for Proteus, Inc., prepared with Martinez Accounting, Inc.",
+  "start_url": "/timesplits.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0F2A47",
+  "theme_color": "#0F2A47",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

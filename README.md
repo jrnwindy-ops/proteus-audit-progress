@@ -6,6 +6,10 @@ The page is static. `index.html` reads live data from the Supabase project "Prot
 
 Status changes are made in Supabase, not in this repo, so they appear on the page immediately without a deploy.
 
+## Time splits page
+
+`timesplits.html` is where supervisors and employees confirm monthly time splits, in English or Spanish. It signs people in with an emailed code (or a password) and reads the `ts_*` tables. `timesplits.webmanifest` lets it be installed on a phone, and `sw.js` covers that page only and never stores Supabase data. Setup, schema and test history are kept by Martinez Accounting in its own tools repository.
+
 ## Table fields
 
 - `requests`: one row per requested document. `status` is one of `Not yet received`, `Partial`, `Received`. Set `received` (YYYY-MM-DD) when anything arrives and put what is still missing in `note`.

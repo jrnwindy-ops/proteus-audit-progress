@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Proteus Time Splits</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/timesplits.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Time Splits">
+<meta name="theme-color" content="#0F2A47">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Same house look as close.html: navy masthead, gold rule, one column of cards. */
+:root{
+  --navy:#0F2A47; --blue:#09468F; --teal:#0E7D99; --gold:#F5B81F; --gold-d:#C8901A;
+  --green:#2E7D5B; --amber:#B7791F; --maroon:#9A3A43;
+  --bg:#F3F6FA; --panel:#FFFFFF; --ink:#0F2A47; --muted:#5B7390; --line:#DBE6F1; --soft:#EAF2FA;
+  --ok-bg:#E3F2EA; --warn-bg:#FBF1DA; --bad-bg:#F6E3E5; --mute-bg:#EEF2F7; --new-bg:#FFF6DB;
+  --shadow:0 1px 2px rgba(15,42,71,.06),0 4px 16px rgba(15,42,71,.05);
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Libre Franklin",-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --blue:#7FB2EE; --teal:#5CC3DD; --green:#5FBF8F; --amber:#E6B44C; --maroon:#E58A93;
+  --bg:#0B1624; --panel:#122236; --ink:#E6EDF5; --muted:#9AB0C8; --line:#22374F; --soft:#173049;
+  --ok-bg:#163A2B; --warn-bg:#3A2F14; --bad-bg:#3D1F24; --mute-bg:#1A2B40; --new-bg:#3A3214;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --blue:#7FB2EE; --teal:#5CC3DD; --green:#5FBF8F; --amber:#E6B44C; --maroon:#E58A93;
+  --bg:#0B1624; --panel:#122236; --ink:#E6EDF5; --muted:#9AB0C8; --line:#22374F; --soft:#173049;
+  --ok-bg:#163A2B; --warn-bg:#3A2F14; --bad-bg:#3D1F24; --mute-bg:#1A2B40; --new-bg:#3A3214; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin-inline:auto;padding-inline:16px}
+.mast{background:var(--navy);color:#fff;border-bottom:4px solid var(--gold);padding-top:env(safe-area-inset-top,0px)}
+.mast .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;padding-block:16px}
+.org{font-weight:700;letter-spacing:.32em;font-size:15px}
+.tag{font-size:12px;color:#B9C8DA;letter-spacing:.04em}
+.who{font-size:12px;color:#B9C8DA;text-align:right}
+.who b{color:#fff;font-weight:600}
+.who button{margin-left:8px}
+main.wrap{display:flex;flex-direction:column;gap:20px;padding-block:24px 48px}
+h1{font-family:var(--serif);font-weight:600;font-size:30px;margin:0 0 6px}
+.lede{color:var(--muted);margin:0;max-width:70ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.login{max-width:420px;padding:24px;display:flex;flex-direction:column;gap:12px}
+label{font-size:13px;font-weight:600;color:var(--muted)}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:84px;resize:vertical}
+button{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:8px 14px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+.mast button.ghost{color:#fff;border-color:#B9C8DA;padding:4px 10px;font-size:12px}
+button:disabled{opacity:.55;cursor:default}
+.err{color:var(--maroon);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);font-weight:500;padding:7px 12px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.count{font-size:13px;color:var(--muted);margin-left:auto}
+.sec-h{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:8px 0 -6px}
+.q{padding:16px 18px}
+.q-top{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.q-no{font-family:var(--serif);font-weight:600;color:var(--gold-d);font-size:20px;min-width:30px}
+.q-title{font-weight:600;font-size:16px;flex:1}
+.q-meta{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400}
+.pill{font-size:11.5px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.q-body{margin-top:12px;padding-left:40px;display:flex;flex-direction:column;gap:10px}
+.q-body p{margin:0}
+.k{font-weight:700;color:var(--teal)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{color:var(--muted);font-size:12px;text-align:center;padding-bottom:32px}
+@media (max-width:640px){
+  .q-body{padding-left:0}
+  .count{margin-left:0}
+  h1{font-size:26px}
+}
+.mast .pnav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding-top:0;padding-bottom:14px}
+.pnav a{font-family:var(--sans,inherit);font-size:13px;font-weight:600;text-decoration:none;color:#fff;border:1px solid rgba(185,200,218,.6);border-radius:999px;padding:5px 14px;line-height:1.3}
+.pnav a:hover{background:rgba(255,255,255,.1)}
+.pnav a[aria-current="page"]{background:var(--gold,#F5B81F);border-color:var(--gold,#F5B81F);color:#0F2A47}
+/* Time splits additions */
+button,.pnav a,input,select{min-height:44px}
+.pnav a{display:inline-flex;align-items:center}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--blue)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.who button{margin-left:0}
+.org-row{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+button.link{background:none;border:0;color:var(--blue);padding:0 4px;text-decoration:underline;font-weight:500}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.pad{padding:18px}
+.months{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.months select{width:auto;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.s-accepted{background:var(--ok-bg);color:var(--green)}
+.s-signed{background:var(--soft);color:var(--blue)}
+.s-sup,.s-emp{background:var(--mute-bg);color:var(--ink)}
+.s-returned,.f{background:var(--warn-bg);color:var(--amber)}
+.f-question,.f-round{background:var(--bad-bg);color:var(--maroon)}
+table.sp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sp th{font-size:12px;color:var(--muted);text-align:right;font-weight:600;padding:6px 4px;border-bottom:2px solid var(--line);vertical-align:bottom}
+.sp td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.sp th:first-child,.sp td:first-child{text-align:left}
+.sp td:first-child{overflow-wrap:anywhere}
+.sp small{color:var(--muted);display:block;font-size:12px}
+.sp tr.tot td{font-weight:700;border-bottom:0}
+.sp .act{font-weight:700;color:var(--blue)}
+.sp input{width:84px;text-align:right;font-size:16px}
+.hist{font-size:13.5px;color:var(--muted);margin:0;padding:0;list-style:none}
+.hist li{padding:4px 0}
+.hist b{color:var(--ink)}
+.warn{background:var(--warn-bg);border-radius:8px;padding:10px 12px;font-size:14px}
+.good{background:var(--ok-bg);border-radius:8px;padding:10px 12px;font-size:14px}
+.counts{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.counts div{padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.counts b{display:block;font-family:var(--serif);font-size:24px;color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.checks label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-weight:500;font-size:14px}
+details.card>summary{cursor:pointer;font-weight:700;color:var(--blue);padding:14px 18px;min-height:44px}
+details.card>div{padding:0 18px 18px}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.issues{margin:0;padding-left:20px;font-size:14px}
+.live{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;border:1px solid var(--gold);border-radius:10px;padding:12px 18px;max-width:92vw;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.live:empty{display:none}
+@media (max-width:640px){
+  .counts{grid-template-columns:repeat(2,1fr)}
+  .filters{grid-template-columns:1fr}
+  .q,.pad{padding:14px}
+  .actions button{flex:1 1 100%}
+  .sp th,.sp td{padding-inline:3px;font-size:14px}
+  .sp th{font-size:11.5px}
+  .sp input{width:72px}
+  .q-top{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div><div class="org">PROTEUS, INC.</div><div class="tag" data-t="tag"></div></div>
+    <div class="who">
+      <span id="who" hidden><span data-t="signedInAs"></span> <b id="who-name"></b></span>
+      <button class="ghost" id="lang" type="button"></button>
+      <button class="ghost" id="signout" type="button" data-t="signOut" hidden></button>
+    </div>
+  </div>
+<nav class="wrap pnav" aria-label="Proteus pages"><a href="/index.html" data-t="navProgress">Audit progress</a><a href="/questions.html" data-t="navQuestions">Open questions</a><a href="/close.html" data-t="navClose">Monthly close</a><a href="/timesplits.html" aria-current="page" data-t="navSplits">Time splits</a></nav>
+</header>
+<main class="wrap">
+  <div><h1 data-t="title"></h1><p class="lede" data-t="lede"></p></div>
+  <div class="card pad warn" id="ios" hidden><p style="margin:0 0 8px" data-t="iosHint"></p><button type="button" class="ghost" id="ios-ok" data-t="gotIt"></button></div>
+
+  <section id="login-view" hidden>
+    <form class="card login" id="email-form">
+      <p style="margin:0" data-t="loginIntro"></p>
+      <div><label for="em" data-t="email"></label><input id="em" type="email" autocomplete="username" inputmode="email" required></div>
+      <div id="pw-row" hidden><label for="pw" data-t="password"></label><input id="pw" type="password" autocomplete="current-password"></div>
+      <button type="submit" id="login-btn"></button>
+      <button type="button" class="link" id="pw-toggle"></button>
+    </form>
+    <form class="card login" id="code-form" hidden>
+      <p style="margin:0" id="code-intro"></p>
+      <div><label for="code" data-t="code"></label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></div>
+      <button type="submit" id="code-btn" data-t="signIn"></button>
+      <button type="button" class="link" id="code-back" data-t="otherEmail"></button>
+    </form>
+    <p class="err" id="login-err" role="alert"></p>
+  </section>
+  <section id="denied" class="card pad" hidden><p data-t="notSetUp"></p><button type="button" class="ghost" id="denied-out" data-t="otherEmail"></button></section>
+  <section id="app" class="stack" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="view" class="stack" role="tabpanel"></div>
+  </section>
+</main>
+<div class="live" id="live" role="status" aria-live="polite"></div>
+<footer>Proteus, Inc. &nbsp;|&nbsp; Confidential &nbsp;|&nbsp; Martinez Accounting, Inc. &nbsp;|&nbsp; 559-743-7365</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const linkError = /error_description=([^&]+)/.exec(location.hash);
+const sb = supabase.createClient('https://tukacdztkyraxzavsvpk.supabase.co','sb_publishable_xx55_rU-F_SxbHgx7PisVw_PPoXDMZ_');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => new Date(d).toLocaleString(lang === 'es' ? 'es-US' : 'en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+
+/* ---------- words, both languages ---------- */
+const T = { en: {
+  tag:'Time splits  |  Prepared by Martinez Accounting, Inc.', title:'Time splits', lede:'This helps Proteus show its grants that pay was charged correctly. It takes about a minute.',
+  navProgress:'Audit progress', navQuestions:'Open questions', navClose:'Monthly close', navSplits:'Time splits',
+  signedInAs:'Signed in as', signOut:'Sign out', otherLang:'Español', gotIt:'Got it',
+  iosHint:'Tip: put this page on your phone. Tap Share, then "Add to Home Screen."',
+  loginIntro:'Enter your work email and we will send you a code to sign in.', email:'Work email', password:'Password', code:'6-digit code',
+  sendCode:'Email me a code', signIn:'Sign in', usePw:'I have a password', useCode:'Email me a code instead', otherEmail:'Use a different email',
+  checkEmail:'Check your email. We sent a message to {e}. Type the code here, or tap the link in the email.',
+  badPw:'That email and password did not match. Please try again.', badCode:'That code did not work. It may have expired. Please try again or ask for a new one.',
+  badLink:'That link has expired or was already used. Please ask for a new code.', sendFail:'We could not send the email. Please wait a minute and try again.',
+  notSetUp:"This email isn't set up for time splits yet. Please contact HR.",
+  loadFail:'We could not load this page. Please check your connection and try again.', tryAgain:'Try again',
+  tabMine:'My split', tabTeam:'My team', tabManage:'Manage', month:'Month', due:'Please finish by {d}',
+  noOpen:'There are no months to confirm right now. Thank you.', noMine:'You have nothing to confirm for {m}.', noTeam:'No one on your team has a split to confirm for {m}.',
+  askMine:'This is how your pay was charged to programs for {m}. Does it match how you actually spent your time?',
+  askChanged:'{n} changed your split for {m}. Please look at the "Corrected" column. Does it match how you actually spent your time?',
+  yourSup:'Your supervisor is {n}.', yes:'Yes, this matches', agree:'I agree with this corrected split', notRight:"Something's not right",
+  whatWrong:"What doesn't look right?", sendQ:'Send', cancel:'Cancel', needNote:'Please write a short note first.',
+  program:'Program', hours:'Hours', charged:'Charged', yourSheet:'Your timesheet', sheet:'Timesheet', actual:'Corrected', total:'Total', reason:'Reason',
+  noSheet:'No timesheet hours were found for this month.',
+  youConfirmed:'Confirmed by you on {d}.', youAsked:'You sent a question on {d}: {n}', supConfirmed:'{n} confirmed it on {d}.',
+  waitingYou:'Waiting on you', st_accepted:'Accepted', st_returned:'Returned', st_sup:'Waiting on supervisor', st_emp:'Waiting on employee', st_signed:'Signed',
+  f_check:'Check', f_differs:'Differs from timesheet', f_round:'Round numbers', f_question:'Question', f_leave:'Leave',
+  asCharged:'Confirm as charged', enterActual:'Enter actual split', whyDiff:'Why is this different?', save:'Save', pctFor:'Actual % for {f}',
+  mustTotal:'The total must be 100%.', sameAsCharged:'This is the same as what was charged. Use "Confirm as charged" instead.', badPct:'Each percentage must be between 0 and 100.',
+  roundWarn:'Federal rules require the split to follow time actually worked, not the budget. If the timesheet is wrong, explain what happened.',
+  addProgram:'Add another program', fundCode:'Fund code', add:'Add', nameFund:'Please mention {f} in the reason and explain why it is new.', empNext:'{n} will be asked to agree with this change.', noEmail:'No email on file',
+  bulkTeam:'Confirm all that match ({n})', bulkList:'You are confirming these people as charged:', bulkYes:'Confirm these {n}',
+  returnedNote:'Sent back: {n}', saved:'Saved. Thank you.', saveFail:'Could not save.', changedSince:'This was just updated by someone else. Please look again before you sign.',
+  history:'History', noHistory:'No sign-offs yet.', r_employee:'Employee', r_supervisor:'Supervisor', r_review:'Review',
+  a_confirm:'confirmed', a_change:'changed the split', a_question:'asked a question', a_accept:'accepted', a_return:'sent it back',
+  noPeriods:'No months are loaded yet. Import the roster, then import a month.', status:'Status', division:'Division', flag:'Flag', all:'All', none:'No flags', noDivision:'No division', notOnRoster:'Not on roster',
+  lastAction:'Last action: {a}', accept:'Accept', ret:'Return with note', retWhy:'What needs to be fixed?', bulkAccept:'Accept all Signed with no flags ({n})',
+  exportX:'Export to Excel', exportNote:'This is the record for the auditors. Proteus management sends it.', noMatch:'No one matches these filters.',
+  period:'Month controls', p_Draft:'Draft', p_Open:'Open', p_Closed:'Closed', draftNote:'Only admins can see a Draft month. Choose who it opens for, then open it.',
+  openFor:'Open for these divisions', openMonth:'Open this month', saveDivs:'Save divisions', closeMonth:'Close this month', reopen:'Reopen this month', pickDiv:'Choose at least one division.',
+  waitingList:'Who we are waiting on', copyEmails:'Copy emails', copied:'Copied.', nobody:'We are not waiting on anyone.', needsAction:'for {n}',
+  impRoster:'Import roster', impRosterHow:'Upload an Excel or CSV file with these columns: Employee #, Name, Email, Division, Supervisor Employee #, Language (en or es).',
+  impMonth:'Import month', impMonthHow:'Upload the Martinez confirmation workbook, then pick the month tab.', file:'File', tab:'Month tab', year:'Year',
+  badFile:'We could not read that file. Please check the columns and try again.', noHeader:'We could not find the header row. It needs these columns: {c}.',
+  rosterCount:'{n} people: {a} new, {b} already on the roster.', noEmailList:'No email, so they cannot sign in:', noSupList:'Supervisor is not on the roster:', emptySupList:'No supervisor listed:', selfSupList:'Listed as their own supervisor. Fix this before saving:', dupList:'Listed twice, or sharing an email. Fix this before saving:',
+  badEmailList:'Email does not look right. Fix this before saving:', missing:'{n} people on the roster are not in this file.', deactivate:'Mark them inactive so they can no longer sign in', saveRoster:'Save roster',
+  monthCount:'{p} people and {l} lines for {m}.', willReplace:'This replaces the lines already in the Draft.', notDraft:'{m} is already open or closed, so its lines cannot be replaced.',
+  offRoster:'Not on the roster yet, so no one can sign for them:', offTotal:'Charged total is not 100% in the file:', badNums:'Some percentages or hours could not be read. Fix these before saving:', handIgnored:'{n} handwritten corrections in this file will not be imported. Corrections are signed in the app.', saveMonth:'Save as Draft', imported:'Imported.', loading:'Loading...'
+}, es: {
+  tag:'Distribución de tiempo  |  Preparado por Martinez Accounting, Inc.', title:'Distribución de tiempo', lede:'Esto ayuda a Proteus a demostrar a quienes otorgan los fondos que el pago se cargó correctamente. Toma más o menos un minuto.',
+  navProgress:'Avance de auditoría', navQuestions:'Preguntas abiertas', navClose:'Cierre mensual', navSplits:'Distribución de tiempo',
+  signedInAs:'Sesión de', signOut:'Cerrar sesión', otherLang:'English', gotIt:'Entendido',
+  iosHint:'Consejo: ponga esta página en su teléfono. Toque Compartir y luego "Agregar a inicio".',
+  loginIntro:'Escriba su correo de trabajo y le enviaremos un código para entrar.', email:'Correo de trabajo', password:'Contraseña', code:'Código de 6 dígitos',
+  sendCode:'Enviarme un código', signIn:'Entrar', usePw:'Tengo una contraseña', useCode:'Mejor enviarme un código', otherEmail:'Usar otro correo',
+  checkEmail:'Revise su correo. Enviamos un mensaje a {e}. Escriba el código aquí o toque el enlace del correo.',
+  badPw:'El correo y la contraseña no coinciden. Inténtelo de nuevo.', badCode:'Ese código no funcionó. Es posible que haya vencido. Inténtelo de nuevo o pida otro.',
+  badLink:'Ese enlace venció o ya se usó. Por favor pida un código nuevo.', sendFail:'No pudimos enviar el correo. Espere un minuto e inténtelo de nuevo.',
+  notSetUp:'Este correo todavía no está registrado para la distribución de tiempo. Por favor comuníquese con Recursos Humanos.',
+  loadFail:'No pudimos cargar esta página. Revise su conexión e inténtelo de nuevo.', tryAgain:'Intentar de nuevo',
+  tabMine:'Mi distribución', tabTeam:'Mi equipo', tabManage:'Administrar', month:'Mes', due:'Por favor termine a más tardar el {d}',
+  noOpen:'No hay meses por confirmar en este momento. Gracias.', noMine:'No tiene nada que confirmar para {m}.', noTeam:'Nadie de su equipo tiene una distribución por confirmar para {m}.',
+  askMine:'Así se cargó su pago a los programas en {m}. ¿Coincide con el tiempo que realmente trabajó en cada uno?',
+  askChanged:'{n} cambió su distribución de {m}. Por favor revise la columna "Corregido". ¿Coincide con el tiempo que realmente trabajó en cada programa?',
+  yourSup:'Su supervisor o supervisora es {n}.', yes:'Sí, coincide', agree:'Estoy de acuerdo con esta corrección', notRight:'Algo no está bien',
+  whatWrong:'¿Qué es lo que no está bien?', sendQ:'Enviar', cancel:'Cancelar', needNote:'Por favor escriba primero una nota breve.',
+  program:'Programa', hours:'Horas', charged:'Cargado', yourSheet:'Su hoja de horas', sheet:'Hoja de horas', actual:'Corregido', total:'Total', reason:'Motivo',
+  noSheet:'No se encontraron horas en la hoja de horas de este mes.',
+  youConfirmed:'Usted lo confirmó el {d}.', youAsked:'Usted envió una pregunta el {d}: {n}', supConfirmed:'{n} lo confirmó el {d}.',
+  waitingYou:'Le toca a usted', st_accepted:'Aceptado', st_returned:'Devuelto', st_sup:'Falta supervisor', st_emp:'Falta empleado', st_signed:'Firmado',
+  f_check:'Revisar', f_differs:'Distinto a la hoja de horas', f_round:'Números redondos', f_question:'Pregunta', f_leave:'Ausencia',
+  asCharged:'Confirmar como se cargó', enterActual:'Escribir la distribución real', whyDiff:'¿Por qué es diferente?', save:'Guardar', pctFor:'% real para {f}',
+  mustTotal:'El total debe ser 100%.', sameAsCharged:'Es igual a lo que se cargó. Use "Confirmar como se cargó".', badPct:'Cada porcentaje debe estar entre 0 y 100.',
+  roundWarn:'Las reglas federales exigen que la distribución siga el tiempo realmente trabajado, no el presupuesto. Si la hoja de horas está mal, explique qué pasó.',
+  addProgram:'Agregar otro programa', fundCode:'Código del fondo', add:'Agregar', nameFund:'Por favor mencione {f} en el motivo y explique por qué es nuevo.', empNext:'Le pediremos a {n} que confirme este cambio.', noEmail:'Sin correo registrado',
+  bulkTeam:'Confirmar todos los que coinciden ({n})', bulkList:'Va a confirmar a estas personas como se cargó:', bulkYes:'Confirmar a estas {n}',
+  returnedNote:'Devuelto: {n}', saved:'Guardado. Gracias.', saveFail:'No se pudo guardar.', changedSince:'Alguien acaba de actualizar esto. Por favor revíselo otra vez antes de firmar.',
+  history:'Historial', noHistory:'Todavía no hay firmas.', r_employee:'Empleado', r_supervisor:'Supervisor', r_review:'Revisión',
+  a_confirm:'confirmó', a_change:'cambió la distribución', a_question:'hizo una pregunta', a_accept:'aceptó', a_return:'lo devolvió',
+  noPeriods:'Todavía no hay meses cargados. Importe la lista de personal y luego un mes.', status:'Estado', division:'División', flag:'Aviso', all:'Todos', none:'Sin avisos', noDivision:'Sin división', notOnRoster:'No está en la lista',
+  lastAction:'Última acción: {a}', accept:'Aceptar', ret:'Devolver con nota', retWhy:'¿Qué hay que corregir?', bulkAccept:'Aceptar todos los firmados sin avisos ({n})',
+  exportX:'Exportar a Excel', exportNote:'Este es el registro para los auditores. Lo envía la gerencia de Proteus.', noMatch:'Nadie coincide con estos filtros.',
+  period:'Control del mes', p_Draft:'Borrador', p_Open:'Abierto', p_Closed:'Cerrado', draftNote:'Solo los administradores pueden ver un mes en borrador. Elija para quién se abre y luego ábralo.',
+  openFor:'Abrir para estas divisiones', openMonth:'Abrir este mes', saveDivs:'Guardar divisiones', closeMonth:'Cerrar este mes', reopen:'Volver a abrir este mes', pickDiv:'Elija al menos una división.',
+  waitingList:'A quiénes esperamos', copyEmails:'Copiar correos', copied:'Copiado.', nobody:'No esperamos a nadie.', needsAction:'por {n}',
+  impRoster:'Importar lista de personal', impRosterHow:'Suba un archivo de Excel o CSV con estas columnas: Employee #, Name, Email, Division, Supervisor Employee #, Language (en o es).',
+  impMonth:'Importar mes', impMonthHow:'Suba el libro de confirmación de Martinez y elija la pestaña del mes.', file:'Archivo', tab:'Pestaña del mes', year:'Año',
+  badFile:'No pudimos leer ese archivo. Revise las columnas e inténtelo de nuevo.', noHeader:'No encontramos la fila de encabezados. Necesita estas columnas: {c}.',
+  rosterCount:'{n} personas: {a} nuevas, {b} ya en la lista.', noEmailList:'Sin correo, así que no pueden entrar:', noSupList:'Su supervisor no está en la lista:', emptySupList:'Sin supervisor indicado:', selfSupList:'Aparecen como su propio supervisor. Corríjalo antes de guardar:', dupList:'Repetidos o con el mismo correo. Corríjalo antes de guardar:',
+  badEmailList:'El correo no parece correcto. Corríjalo antes de guardar:', missing:'{n} personas de la lista no están en este archivo.', deactivate:'Marcarlas como inactivas para que ya no puedan entrar', saveRoster:'Guardar lista',
+  monthCount:'{p} personas y {l} renglones para {m}.', willReplace:'Esto reemplaza los renglones que ya están en el borrador.', notDraft:'{m} ya está abierto o cerrado, así que no se pueden reemplazar sus renglones.',
+  offRoster:'Todavía no están en la lista, así que nadie puede firmar por ellos:', offTotal:'El total cargado no es 100% en el archivo:', badNums:'No se pudieron leer algunos porcentajes u horas. Corríjalos antes de guardar:', handIgnored:'{n} correcciones escritas a mano en este archivo no se importarán. Las correcciones se firman en la aplicación.', saveMonth:'Guardar como borrador', imported:'Importado.', loading:'Cargando...'
+}};
+let lang = store.get('ts-lang') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en');
+if (!T[lang]) lang = 'en';
+const t = (k, v) => (T[lang][k] ?? T.en[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
+const monthName = d => { const s = new Date(d + 'T12:00:00').toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US',{month:'long',year:'numeric'}); return s; };
+const day = d => new Date(d + 'T12:00:00').toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US',{weekday:'long',month:'long',day:'numeric'});
+
+/* ---------- state ---------- */
+let email = '', org = null, me = null, admin = false;
+let settings = {}, periods = [], people = new Map(), lines = new Map(), signs = new Map();
+let tab = null, cur = null, open = new Set(), panel = {}, busy = false;
+let filt = { div:'', st:'', fl:'' }, imp = {};
+
+/* ---------- sign-in ---------- */
+let usePw = false;
+function paintStatic(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  $('lang').textContent = t('otherLang'); $('lang').lang = lang === 'en' ? 'es' : 'en';
+  $('pw-row').hidden = !usePw; $('pw').required = usePw;
+  $('login-btn').textContent = t(usePw ? 'signIn' : 'sendCode'); $('pw-toggle').textContent = t(usePw ? 'useCode' : 'usePw');
+  $('code-intro').textContent = t('checkEmail', { e: $('em').value.trim() });
+}
+function show(id){ for (const x of ['login-view','denied','app']) $(x).hidden = x !== id; $('signout').hidden = $('who').hidden = id !== 'app'; }
+$('pw-toggle').addEventListener('click', () => { usePw = !usePw; $('login-err').textContent = ''; paintStatic(); });
+$('email-form').addEventListener('submit', async e => {
+  e.preventDefault(); const em = $('em').value.trim().toLowerCase(); $('login-err').textContent = ''; $('login-btn').disabled = true;
+  const { error } = usePw
+    ? await sb.auth.signInWithPassword({ email: em, password: $('pw').value })
+    : await sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/timesplits.html' } });
+  $('login-btn').disabled = false;
+  if (error){ $('login-err').textContent = t(usePw ? 'badPw' : 'sendFail'); return; }
+  if (usePw) return boot();
+  paintStatic(); $('email-form').hidden = true; $('code-form').hidden = false; $('code').value = ''; $('code').focus();
+});
+$('code-form').addEventListener('submit', async e => {
+  e.preventDefault(); $('login-err').textContent = ''; $('code-btn').disabled = true;
+  const { error } = await sb.auth.verifyOtp({ email: $('em').value.trim().toLowerCase(), token: $('code').value.replace(/\s/g,''), type: 'email' });
+  $('code-btn').disabled = false;
+  if (error){ $('login-err').textContent = t('badCode'); return; }
+  boot();
+});
+$('code-back').addEventListener('click', () => { $('code-form').hidden = true; $('email-form').hidden = false; $('login-err').textContent = ''; $('em').focus(); });
+async function leave(){ await sb.auth.signOut({ scope: 'local' }); location.replace('/timesplits.html'); }
+$('signout').addEventListener('click', leave); $('denied-out').addEventListener('click', leave);
+$('lang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'es' : 'en'; store.set('ts-lang', lang); paintStatic();
+  if (me){ me.lang = lang; sb.rpc('ts_set_lang', { org, new_lang: lang }).then(() => {}); }
+  if (!$('app').hidden) render();
+});
+
+/* ---------- loading ---------- */
+// The API returns at most 1,000 rows per request, so read in pages.
+async function all(make){
+  const out = [];
+  for (let from = 0; ; from += 1000){
+    const { data, error } = await make().order('id').range(from, from + 999);
+    if (error) throw error;
+    out.push(...data); if (data.length < 1000) return out;
+  }
+}
+const must = async q => { const { data, error } = await q; if (error) throw error; return data; };
+const group = rows => { const m = new Map(); for (const r of rows){ if (!m.has(r.emp_no)) m.set(r.emp_no, []); m.get(r.emp_no).push(r); } return m; };
+
+async function boot(){
+  paintStatic();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session){ if (linkError) $('login-err').textContent = t('badLink'); return show('login-view'); }
+  email = session.user.email.toLowerCase();
+  try {
+    // Row-level security returns only what this person may see.
+    const mine = (await must(sb.from('ts_people').select('*').eq('active', true))).find(p => (p.email || '').toLowerCase() === email);
+    const adm = await must(sb.from('ts_admins').select('*'));
+    const orgs = await must(sb.from('portal_orgs').select('id').eq('slug', 'proteus'));
+    const mineAdm = adm.find(a => a.email.toLowerCase() === email);
+    const staff = await must(sb.rpc('portal_is_staff'));
+    org = mine ? mine.org_id : mineAdm ? mineAdm.org_id : staff && orgs[0] ? orgs[0].id : null;
+    if (!org) return show('denied');
+    me = mine || null;
+    admin = await must(sb.rpc('ts_is_admin', { org }));
+    if (me && me.lang !== lang){ lang = me.lang; store.set('ts-lang', lang); paintStatic(); }
+    $('who-name').textContent = (me || mineAdm || {}).name || email;
+    show('app');
+    if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !store.get('ts-ios')) $('ios').hidden = false;
+    await load();
+  } catch (e){ failed(); }
+}
+function failed(){
+  show('app'); $('tabs').innerHTML = '';
+  $('view').innerHTML = `<div class="card pad"><p>${esc(t('loadFail'))}</p><button type="button" data-act="retry">${esc(t('tryAgain'))}</button></div>`;
+}
+$('ios-ok').addEventListener('click', () => { store.set('ts-ios', '1'); $('ios').hidden = true; });
+
+async function load(){
+  const [s, d, p] = await Promise.all([
+    must(sb.from('ts_settings').select('*').eq('org_id', org)),
+    must(sb.from('ts_periods').select('*').eq('org_id', org).order('period')),
+    all(() => sb.from('ts_people').select('*').eq('org_id', org))
+  ]);
+  settings = Object.assign({ employee_confirm_required:false, flag_gap:0.1, round_flag:true, due_business_days:10 }, s[0]);
+  periods = d; people = new Map(p.map(x => [x.emp_no, x]));
+  const tabs = tabList();
+  if (!tabs.includes(tab)) tab = tabs.includes(store.get('ts-tab')) ? store.get('ts-tab') : tabs[0];
+  const av = monthsFor();
+  if (!av.some(m => m.id === cur)) cur = av.length ? (tab === 'manage' ? av[av.length - 1] : av[0]).id : null;
+  await loadMonth();
+}
+async function loadMonth(){
+  const id = cur;
+  const [l, g] = id == null ? [[], []] : await Promise.all([
+    all(() => sb.from('ts_lines').select('*').eq('period_id', id)), all(() => sb.from('ts_signoffs').select('*').eq('period_id', id))]);
+  if (id !== cur) return;
+  lines = group(l); signs = group(g); render();
+}
+const reports = () => me ? [...people.values()].filter(p => p.active && p.supervisor_emp_no === me.emp_no && p.emp_no !== me.emp_no) : [];
+const tabList = () => [me && 'mine', reports().length && 'team', admin && 'manage'].filter(Boolean);
+const monthsFor = () => tab === 'manage' ? periods : periods.filter(p => p.status === 'Open');
+const period = () => periods.find(p => p.id === cur);
+const nameOf = e => people.has(e) ? people.get(e).name : e;
+
+/* ---------- rules (section 5 of the brief) ---------- */
+const last = (e, role, action) => (signs.get(e) || []).filter(s => s.role === role && (!action || s.action === action)).pop();
+function statusOf(e){
+  const sup = last(e, 'supervisor'), rev = last(e, 'review');
+  // A review speaks for the supervisor sign-off before it, not for a newer one.
+  if (rev && (!sup || rev.id > sup.id)) return rev.action === 'accept' ? 'accepted' : 'returned';
+  if (!sup) return 'sup';
+  const ok = last(e, 'employee', 'confirm'), chg = last(e, 'supervisor', 'change');
+  if (sup.action === 'change' && !(ok && ok.id > sup.id)) return 'emp';
+  if (settings.employee_confirm_required && !(ok && (!chg || ok.id > chg.id))) return 'emp';
+  return 'signed';
+}
+const EPS = 1e-9, gap = (a, b) => Math.abs((Number(a) || 0) - (Number(b) || 0));
+const looksRound = (actual, ls) => actual.every(a => gap(a.pct * 20, Math.round(a.pct * 20)) < 1e-6)
+  && funds(actual, ls).some(f => gap(pctIn(actual, f), sheetIn(ls, f)) > 0.02 + EPS);
+const funds = (actual, ls) => [...new Set([...ls.map(l => l.fund), ...actual.map(a => a.fund)])];
+const pctIn = (actual, f) => (actual.find(a => a.fund === f) || {}).pct || 0;
+const sheetIn = (ls, f) => (ls.find(l => l.fund === f) || {}).timesheet_pct || 0;
+const isCheck = ls => ls.some(l => gap(l.charged_pct, l.timesheet_pct) >= settings.flag_gap - EPS);
+function flagsOf(e){
+  const ls = lines.get(e) || [], sup = last(e, 'supervisor'), emp = last(e, 'employee'), f = [];
+  if (isCheck(ls)) f.push('check');
+  if (sup && sup.action === 'change'){
+    if (funds(sup.actual, ls).some(x => gap(pctIn(sup.actual, x), sheetIn(ls, x)) >= settings.flag_gap - EPS)) f.push('differs');
+    if (settings.round_flag && looksRound(sup.actual, ls)) f.push('round');
+  }
+  if (emp && emp.action === 'question') f.push('question');
+  if (ls.some(l => /leave|vacation|holiday|sick/i.test(l.program || ''))) f.push('leave');
+  return f;
+}
+
+/* ---------- drawing ---------- */
+const pc = v => v == null ? '–' : (Math.round(v * 10000) / 100).toLocaleString('en-US',{maximumFractionDigits:2}) + '%';
+const num = v => v == null ? '–' : Number(v).toLocaleString('en-US',{maximumFractionDigits:2});
+const btn = (act, label, cls, extra) => `<button type="button" class="${cls || ''}" data-act="${act}" ${extra || ''}>${esc(label)}</button>`;
+const chip = s => `<span class="pill s-${s}">${esc(t('st_' + s))}</span>`;
+const chips = e => flagsOf(e).map(f => `<span class="pill f f-${f}">${esc(t('f_' + f))}</span>`).join('');
+
+function render(){
+  const f = document.activeElement && document.activeElement.id;
+  $('tabs').innerHTML = tabList().map(x => `<button type="button" role="tab" id="tab-${x}" data-tab="${x}" aria-selected="${x === tab}">${esc(t({mine:'tabMine',team:'tabTeam',manage:'tabManage'}[x]))}</button>`).join('');
+  $('view').setAttribute('aria-labelledby', 'tab-' + tab);
+  $('view').innerHTML = tab === 'mine' ? mineView() : tab === 'team' ? teamView() : tab === 'manage' ? manageView() : '';
+  if (f && $(f)) $(f).focus();
+}
+function picker(){
+  const p = period(); if (!p) return '';
+  return `<div class="months"><label for="msel">${esc(t('month'))}</label><select id="msel">${monthsFor().map(m => `<option value="${m.id}" ${m.id === cur ? 'selected' : ''}>${esc(monthName(m.period))}${tab === 'manage' ? ' (' + esc(t('p_' + m.status)) + ')' : ''}</option>`).join('')}</select>
+    ${p.due && p.status === 'Open' ? `<span class="lede">${esc(t('due', { d: day(p.due) }))}</span>` : ''}</div>`;
+}
+// The same table everywhere: program, hours, charged, timesheet, and the corrected split if there is one.
+function splitTable(e, own){
+  const ls = [...(lines.get(e) || [])].sort((a, b) => b.charged_pct - a.charged_pct), sup = last(e, 'supervisor');
+  const act = sup && sup.action === 'change' ? sup.actual : null;
+  const rows = ls.concat(act ? act.filter(a => !ls.some(l => l.fund === a.fund)).map(a => ({ fund: a.fund, program: '', hours: null, charged_pct: 0, timesheet_pct: null })) : []);
+  const sum = k => ls.reduce((n, l) => n + (Number(l[k]) || 0), 0);
+  return `<table class="sp"><thead><tr><th scope="col">${esc(t('program'))}</th><th scope="col">${esc(t('hours'))}</th><th scope="col">${esc(t('charged'))}</th><th scope="col">${esc(t(own ? 'yourSheet' : 'sheet'))}</th>${act ? `<th scope="col">${esc(t('actual'))}</th>` : ''}</tr></thead><tbody>
+    ${rows.map(l => `<tr><td>${esc(l.program || l.fund)}<small>${esc(l.fund)}</small></td><td>${num(l.hours)}</td><td>${pc(l.charged_pct)}</td><td>${pc(l.timesheet_pct)}</td>${act ? `<td class="act">${pc(pctIn(act, l.fund))}</td>` : ''}</tr>`).join('')}
+    <tr class="tot"><td>${esc(t('total'))}</td><td>${num(sum('hours'))}</td><td>${pcTotal(sum('charged_pct'))}</td><td>${pcTotal(sum('timesheet_pct'))}</td>${act ? `<td>${pcTotal(act.reduce((n, a) => n + a.pct, 0))}</td>` : ''}</tr></tbody></table>
+    ${ls.every(l => l.timesheet_pct == null || (!Number(l.timesheet_pct) && !Number(l.hours))) ? `<p class="q-meta">${esc(t('noSheet'))}</p>` : ''}
+    ${act ? `<p class="q-meta"><b>${esc(t('reason'))}:</b> ${esc(sup.note)}</p>` : ''}`;
+}
+// Lines are rounded to hundredths, so 99.99 or 100.01 is still 100.
+const pcTotal = v => pc(Math.abs(v - 1) < 0.0005 ? 1 : v);
+function historyList(e){
+  const h = signs.get(e) || [];
+  return `<h2 class="sec-h" style="margin:0">${esc(t('history'))}</h2>` + (h.length ? `<ul class="hist">${h.map(s => `<li><b>${esc(s.signer_name || s.signer_email)}</b> (${esc(t('r_' + s.role))}) ${esc(t('a_' + s.action))} &middot; ${fmt(s.signed_at)}${s.actual ? '<br>' + s.actual.map(a => esc(a.fund) + ' ' + pc(a.pct)).join(', ') : ''}${s.note ? '<br>' + esc(s.note) : ''}</li>`).join('')}</ul>` : `<p class="q-meta">${esc(t('noHistory'))}</p>`);
+}
+const noteBox = (e, kind, label, go) => `<div class="stack"><div><label for="n-${esc(e)}">${esc(t(label))}</label><textarea id="n-${esc(e)}" data-note>${esc((panel[e] || {}).note || '')}</textarea></div>
+  <p class="err" role="alert">${esc((panel[e] || {}).err || '')}</p><div class="actions">${btn(kind, t(go), '', `data-e="${esc(e)}"`)}${btn('cancel', t('cancel'), 'ghost', `data-e="${esc(e)}"`)}</div></div>`;
+
+function mineView(){
+  const p = period(), e = me.emp_no; if (!p) return `<div class="card pad">${esc(t('noOpen'))}</div>`;
+  if (!lines.has(e)) return picker() + `<div class="card pad">${esc(t('noMine', { m: monthName(p.period) }))}</div>`;
+  const sup = last(e, 'supervisor'), emp = last(e, 'employee'), changed = sup && sup.action === 'change';
+  const done = emp && emp.action === 'confirm' && !(changed && emp.id < sup.id);
+  const boss = me.supervisor_emp_no && people.get(me.supervisor_emp_no);
+  return picker() + `<div class="card pad stack">
+    <p style="margin:0;font-size:17px">${esc(changed ? t('askChanged', { n: sup.signer_name, m: monthName(p.period) }) : t('askMine', { m: monthName(p.period) }))}</p>
+    ${splitTable(e, true)}
+    ${emp ? `<p class="${done ? 'good' : 'warn'}" style="margin:0">${esc(emp.action === 'confirm' ? t('youConfirmed', { d: fmt(emp.signed_at) }) : t('youAsked', { d: fmt(emp.signed_at), n: emp.note }))}</p>` : ''}
+    ${sup && !changed ? `<p class="q-meta" style="margin:0">${esc(t('supConfirmed', { n: sup.signer_name, d: fmt(sup.signed_at) }))}</p>` : boss ? `<p class="q-meta" style="margin:0">${esc(t('yourSup', { n: boss.name }))}</p>` : ''}
+    ${(panel[e] || {}).kind === 'question' ? noteBox(e, 'send-question', 'whatWrong', 'sendQ')
+      : `<div class="actions">${done ? '' : btn('emp-confirm', t(changed ? 'agree' : 'yes'))}${btn('question', t('notRight'), 'ghost')}</div>`}
+  </div>`;
+}
+function card(e, status, body, meta){
+  const x = open.has(e);
+  return `<article class="card q"><div class="q-top" data-toggle="${esc(e)}" id="row-${esc(e)}" role="button" tabindex="0" aria-expanded="${x}"><div class="q-title">${esc(nameOf(e))}<div class="q-meta">${meta || ''}</div><div class="chips">${status}${chips(e)}</div></div></div>${x ? `<div class="stack" style="margin-top:12px">${body()}</div>` : ''}</article>`;
+}
+const waitsOnSup = e => ['sup','returned'].includes(statusOf(e));
+const matches = e => { const ls = lines.get(e); return !isCheck(ls) && ls.some(l => Number(l.timesheet_pct)) ; };
+const bulkTeam = () => reports().map(p => p.emp_no).filter(e => lines.has(e) && statusOf(e) === 'sup' && matches(e) && !flagsOf(e).includes('question'));
+function teamView(){
+  const p = period(); if (!p) return `<div class="card pad">${esc(t('noOpen'))}</div>`;
+  const list = reports().map(x => x.emp_no).filter(e => lines.has(e)).sort((a, b) => waitsOnSup(b) - waitsOnSup(a) || nameOf(a).localeCompare(nameOf(b)));
+  if (!list.length) return picker() + `<div class="card pad">${esc(t('noTeam', { m: monthName(p.period) }))}</div>`;
+  const b = bulkTeam();
+  return picker() + (panel.bulk ? `<div class="card pad stack"><p style="margin:0">${esc(t('bulkList'))}</p><ul class="issues">${panel.bulk.map(e => `<li>${esc(nameOf(e))}</li>`).join('')}</ul><div class="actions">${btn('bulk-go', t('bulkYes', { n: panel.bulk.length }))}${btn('bulk-no', t('cancel'), 'ghost')}</div></div>`
+      : b.length ? `<div class="actions">${btn('bulk', t('bulkTeam', { n: b.length }))}</div>` : '')
+    + list.map(e => card(e, waitsOnSup(e) ? `<span class="pill newtag s-returned">${esc(t('waitingYou'))}</span>` : chip(statusOf(e)), () => teamBody(e))).join('');
+}
+function teamBody(e){
+  const rev = last(e, 'review'), q = last(e, 'employee'), st = statusOf(e), pn = panel[e] || {};
+  return `${st === 'returned' ? `<p class="warn" style="margin:0">${esc(t('returnedNote', { n: rev.note }))}</p>` : ''}${q && q.action === 'question' ? `<p class="warn" style="margin:0"><b>${esc(t('f_question'))}:</b> ${esc(q.note)}</p>` : ''}
+    ${splitTable(e)}${pn.kind === 'change' ? changeForm(e) : st === 'accepted' ? '' : `<div class="actions">${btn('sup-confirm', t('asCharged'), '', `data-e="${esc(e)}"`)}${btn('change', t('enterActual'), 'ghost', `data-e="${esc(e)}"`)}</div>`}${historyList(e)}`;
+}
+const progOf = (e, f) => ((lines.get(e) || []).find(l => l.fund === f) || {}).program || '';
+function changeForm(e){
+  const pn = panel[e];
+  return `<div class="stack"><table class="sp"><tbody>${pn.vals.map((v, i) => `<tr><td><label for="p-${esc(e)}-${i}">${esc(progOf(e, v.fund) || v.fund)}<small>${esc(v.fund)}</small></label></td><td><input id="p-${esc(e)}-${i}" data-pct="${i}" data-e="${esc(e)}" inputmode="decimal" autocomplete="off" value="${esc(v.txt)}" aria-label="${esc(t('pctFor', { f: progOf(e, v.fund) + ' ' + v.fund }))}"> %</td></tr>`).join('')}
+    <tr class="tot"><td>${esc(t('total'))}</td><td id="sum-${esc(e)}" aria-live="polite"></td></tr></tbody></table>
+    <div class="months"><label for="nf-${esc(e)}">${esc(t('addProgram'))}</label><input id="nf-${esc(e)}" style="width:130px" placeholder="${esc(t('fundCode'))}" autocomplete="off">${btn('add-fund', t('add'), 'ghost', `data-e="${esc(e)}"`)}</div>
+    <p class="warn" id="rw-${esc(e)}" style="margin:0" role="status" hidden>${esc(t('roundWarn'))}</p>
+    ${noteBox(e, 'save-change', 'whyDiff', 'save')}<p class="q-meta" style="margin:0">${esc(t('empNext', { n: nameOf(e) }))}</p></div>`;
+}
+const cents = s => { const x = String(s).trim().replace(',', '.').replace('%', ''); return x === '' ? 0 : /^\d+(\.\d{1,2})?$/.test(x) ? Math.round(Number(x) * 100) : NaN; };
+const typed = e => panel[e].vals.map(v => ({ fund: v.fund, pct: cents(v.txt) / 10000 }));
+function liveTotal(e){
+  if (!$('sum-' + e)) return;
+  const c = panel[e].vals.reduce((n, v) => n + cents(v.txt), 0), ok = c === 10000;
+  $('sum-' + e).textContent = isNaN(c) ? '–' : pc(c / 10000); $('sum-' + e).style.color = ok ? 'var(--green)' : 'var(--maroon)';
+  $('rw-' + e).hidden = !(ok && settings.round_flag && looksRound(typed(e), lines.get(e)));
+}
+
+/* ---------- manage ---------- */
+const inScope = () => { const p = period(); return [...lines.keys()].filter(e => p.status === 'Draft' || !p.divisions || p.divisions.includes((people.get(e) || {}).division)).sort((a, b) => nameOf(a).localeCompare(nameOf(b))); };
+const divOf = e => people.has(e) ? people.get(e).division || t('noDivision') : t('notOnRoster');
+const cleanSigned = () => inScope().filter(e => statusOf(e) === 'signed' && !flagsOf(e).length);
+const STAT = ['sup','emp','returned','signed','accepted'], FLAG = ['check','differs','round','question','leave'];
+const sel = (id, label, cur, opts) => `<div><label for="${id}">${esc(t(label))}</label><select id="${id}" data-filt="${id.slice(2)}"><option value="">${esc(t('all'))}</option>${opts.map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
+function manageView(){
+  const p = period(); let h = picker();
+  if (!p) h += `<div class="card pad">${esc(t('noPeriods'))}</div>`;
+  else {
+    const list = inScope(), st = new Map(list.map(e => [e, statusOf(e)])), n = s => list.filter(e => st.get(e) === s).length, clean = cleanSigned();
+    const shown = list.filter(e => (!filt.div || divOf(e) === filt.div) && (!filt.st || st.get(e) === filt.st) && (!filt.fl || (filt.fl === '-' ? !flagsOf(e).length : flagsOf(e).includes(filt.fl))));
+    h += periodBox(p) + (p.status === 'Draft' ? '' : `<div class="counts">${STAT.map(s => `<div class="card"><b>${n(s)}</b>${esc(t('st_' + s))}</div>`).join('')}</div>
+      <div class="actions">${clean.length ? btn('accept-all', t('bulkAccept', { n: clean.length })) : ''}${btn('export', t('exportX'), 'ghost')}</div><p class="q-meta" style="margin:0">${esc(t('exportNote'))}</p>`)
+      + `<div class="filters">${sel('f-div', 'division', filt.div, [...new Set(list.map(divOf))].sort().map(d => [d, d]))}${sel('f-st', 'status', filt.st, STAT.map(s => [s, t('st_' + s)]))}${sel('f-fl', 'flag', filt.fl, FLAG.map(f => [f, t('f_' + f)]).concat([['-', t('none')]]))}</div><p class="q-meta" style="margin:0">${shown.length} / ${list.length}</p>`
+      + (shown.length ? shown.map(e => { const l = (signs.get(e) || []).slice(-1)[0];
+        return card(e, p.status === 'Draft' ? '' : chip(st.get(e)), () => splitTable(e) + reviewBox(e, st.get(e)) + historyList(e),
+          [e, divOf(e), people.has(e) && !people.get(e).email ? t('noEmail') : '', l ? t('lastAction', { a: (l.signer_name || l.signer_email) + ' ' + t('a_' + l.action) + ', ' + fmt(l.signed_at) }) : ''].filter(Boolean).map(esc).join(' &middot; ')); }).join('') : `<div class="card pad">${esc(t('noMatch'))}</div>`)
+      + (p.status === 'Open' ? waitingBox(list, st) : '');
+  }
+  return h + rosterBox() + monthBox();
+}
+function reviewBox(e, st){
+  if (period().status === 'Draft' || !last(e, 'supervisor') || st === 'returned') return '';
+  return (panel[e] || {}).kind === 'return' ? noteBox(e, 'send-return', 'retWhy', 'ret')
+    : `<div class="actions">${st === 'signed' ? btn('accept', t('accept'), '', `data-e="${esc(e)}"`) : ''}${btn('return', t('ret'), 'ghost', `data-e="${esc(e)}"`)}</div>`;
+}
+function periodBox(p){
+  const divs = [...new Set([...lines.keys()].map(e => (people.get(e) || {}).division).filter(Boolean).concat(p.divisions || []))].sort();
+  return `<section class="card pad stack"><h2 class="sec-h" style="margin:0">${esc(t('period'))}: ${esc(monthName(p.period))} &middot; ${esc(t('p_' + p.status))}</h2>
+    ${p.status === 'Draft' ? `<p style="margin:0">${esc(t('draftNote'))}</p>` : ''}
+    ${p.status !== 'Closed' && divs.length ? `<fieldset style="border:0;padding:0;margin:0"><legend class="q-meta">${esc(t('openFor'))}</legend><div class="checks">${divs.map((d, i) => `<label><input type="checkbox" data-div value="${esc(d)}" ${!p.divisions || p.divisions.includes(d) ? 'checked' : ''}>${esc(d)}</label>`).join('')}</div></fieldset>` : ''}
+    <p class="err" id="period-err" role="alert" style="margin:0"></p>
+    <div class="actions">${p.status === 'Draft' ? btn('p-open', t('openMonth')) : p.status === 'Open' ? (divs.length ? btn('p-divs', t('saveDivs'), 'ghost') : '') + btn('p-close', t('closeMonth'), 'ghost') : btn('p-reopen', t('reopen'), 'ghost')}</div></section>`;
+}
+function waiting(list, st){
+  const m = new Map();
+  for (const e of list){ const s = st.get(e), who = s === 'emp' ? e : ['sup','returned'].includes(s) ? (people.get(e) || {}).supervisor_emp_no || '?' : null; if (who){ if (!m.has(who)) m.set(who, []); m.get(who).push(e); } }
+  return m;
+}
+function waitingBox(list, st){
+  const m = waiting(list, st);
+  return `<details class="card" data-keep="wait" ${panel.wait ? 'open' : ''}><summary>${esc(t('waitingList'))} (${m.size})</summary><div class="stack">${m.size ? `<ul class="issues">${[...m].map(([w, es]) => `<li><b>${esc(w === '?' ? t('emptySupList').replace(/:$/, '') : nameOf(w))}</b> ${esc((people.get(w) || {}).email || (w === '?' ? '' : t('noEmail')))} <span class="q-meta">${esc(t('needsAction', { n: es.map(nameOf).join('; ') }))}</span></li>`).join('')}</ul><div class="actions">${btn('copy', t('copyEmails'), 'ghost')}</div>` : esc(t('nobody'))}</div></details>`;
+}
+const issue = (label, arr) => arr.length ? `<div><b>${esc(t(label))}</b><ul class="issues">${arr.slice(0, 30).map(x => `<li>${esc(x)}</li>`).join('')}${arr.length > 30 ? `<li>+${arr.length - 30}</li>` : ''}</ul></div>` : '';
+function rosterBox(){
+  const r = imp.roster;
+  return `<details class="card" data-keep="roster" ${panel.roster ? 'open' : ''}><summary>${esc(t('impRoster'))}</summary><div class="stack"><p style="margin:0">${esc(t('impRosterHow'))}</p>
+    <div><label for="roster-file">${esc(t('file'))}</label><input id="roster-file" type="file" accept=".xlsx,.csv"></div><p class="err" role="alert" style="margin:0">${esc(imp.rosterErr || '')}</p>
+    ${r ? `<p style="margin:0"><b>${esc(t('rosterCount', { n: r.rows.length, a: r.fresh, b: r.rows.length - r.fresh }))}</b></p>${issue('selfSupList', r.self)}${issue('dupList', r.dup)}${issue('badEmailList', r.badEmail)}${issue('noSupList', r.noSup)}${issue('emptySupList', r.emptySup)}${issue('noEmailList', r.noEmail)}
+      ${r.missing.length ? `<div class="checks"><label><input type="checkbox" id="deact">${esc(t('missing', { n: r.missing.length }) + ' ' + t('deactivate'))}</label></div>` : ''}
+      <div class="actions">${btn('save-roster', t('saveRoster'), '', r.self.length || r.dup.length || r.badEmail.length ? 'disabled' : '')}</div>` : ''}</div></details>`;
+}
+function monthBox(){
+  const m = imp.month, v = m && m.view;
+  return `<details class="card" data-keep="month" ${panel.month ? 'open' : ''}><summary>${esc(t('impMonth'))}</summary><div class="stack"><p style="margin:0">${esc(t('impMonthHow'))}</p>
+    <div><label for="month-file">${esc(t('file'))}</label><input id="month-file" type="file" accept=".xlsx"></div><p class="err" role="alert" style="margin:0">${esc(imp.monthErr || '')}</p>
+    ${m ? `<div class="months"><label for="m-tab">${esc(t('tab'))}</label><select id="m-tab">${m.tabs.map((x, i) => `<option value="${i}" ${i === m.i ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      <label for="m-year">${esc(t('year'))}</label><input id="m-year" inputmode="numeric" style="width:90px" value="${esc(m.year)}"></div>
+      ${v ? `<p style="margin:0"><b>${esc(t('monthCount', { p: v.people, l: v.rows.length, m: monthName(v.period) }))}</b> ${v.exists === 'Draft' ? esc(t('willReplace')) : ''}</p>${v.exists && v.exists !== 'Draft' ? `<p class="err" style="margin:0">${esc(t('notDraft', { m: monthName(v.period) }))}</p>` : ''}
+      ${issue('badNums', v.bad)}${issue('offRoster', v.off)}${issue('offTotal', v.offTotal)}${v.hand ? `<p class="warn" style="margin:0">${esc(t('handIgnored', { n: v.hand }))}</p>` : ''}
+      <div class="actions">${btn('save-month', t('saveMonth'), '', v.bad.length || !v.rows.length || (v.exists && v.exists !== 'Draft') ? 'disabled' : '')}</div>` : ''}` : ''}</div></details>`;
+}
+
+/* ---------- imports ---------- */
+let xlsxReady;
+function needXLSX(){
+  return xlsxReady ||= new Promise((ok, no) => { const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw'; s.crossOrigin = 'anonymous';
+    s.onload = ok; s.onerror = () => { xlsxReady = null; no(new Error('xlsx')); }; document.head.append(s); });
+}
+// raw = numbers as numbers; txt = what the cell shows, which keeps leading zeros.
+function sheetRows(ws){ const o = { header:1, defval:null, blankrows:true }; return { raw: XLSX.utils.sheet_to_json(ws, { ...o, raw:true }), txt: XLSX.utils.sheet_to_json(ws, { ...o, raw:false }) }; }
+const key = s => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+function findHeader(rows, need){
+  for (let i = 0; i < Math.min(rows.length, 40); i++){ const k = (rows[i] || []).map(key); if (need.every(n => k.includes(n))) return { i, col: n => k.findIndex(x => x === n || (n.endsWith('*') && x.startsWith(n.slice(0, -1)))) }; }
+}
+async function readRoster(file){
+  imp.roster = null; imp.rosterErr = '';
+  try {
+    await needXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type:'array', raw: /\.csv$/i.test(file.name) }), need = ['employee #','name','email','division','supervisor employee #'];
+    const { txt } = sheetRows(wb.Sheets[wb.SheetNames[0]]), h = findHeader(txt, need);
+    if (!h){ imp.rosterErr = t('noHeader', { c: 'Employee #, Name, Email, Division, Supervisor Employee #, Language' }); return; }
+    const s = v => String(v ?? '').trim(), rows = [], r = { rows, self:[], dup:[], noSup:[], emptySup:[], noEmail:[], badEmail:[] }, L = h.col('language');
+    for (const x of txt.slice(h.i + 1)){
+      const emp_no = s(x[h.col('employee #')]), name = s(x[h.col('name')]); if (!emp_no || !name) continue;
+      const lg = L < 0 ? '' : key(x[L]), old = people.get(emp_no);
+      // Someone already on the roster keeps the language they picked on the page.
+      rows.push({ org_id: org, emp_no, name, email: s(x[h.col('email')]).toLowerCase() || null, division: s(x[h.col('division')]) || null, supervisor_emp_no: s(x[h.col('supervisor employee #')]) || null, lang: old ? old.lang : /^(es|spa|esp)/.test(lg) ? 'es' : 'en', active: true });
+    }
+    const known = new Set([...people.keys(), ...rows.map(x => x.emp_no)]), ids = {}, mails = {}, who = x => x.emp_no + ' ' + x.name;
+    const inFile = new Set(rows.map(x => x.emp_no));
+    for (const p of people.values()) if (p.email && !inFile.has(p.emp_no)) mails[p.email.toLowerCase()] = 1;
+    for (const x of rows){
+      if (ids[x.emp_no] || (x.email && mails[x.email])) r.dup.push(who(x)); ids[x.emp_no] = 1; if (x.email) mails[x.email] = 1;
+      if (!x.email) r.noEmail.push(who(x)); else if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(x.email)) r.badEmail.push(who(x) + ': ' + x.email);
+      if (x.supervisor_emp_no === x.emp_no) r.self.push(who(x)); else if (!x.supervisor_emp_no) r.emptySup.push(who(x)); else if (!known.has(x.supervisor_emp_no)) r.noSup.push(who(x) + ' (' + x.supervisor_emp_no + ')');
+    }
+    r.fresh = rows.filter(x => !people.has(x.emp_no)).length; r.missing = [...people.values()].filter(p => p.active && !inFile.has(p.emp_no)).map(p => p.emp_no);
+    if (!rows.length) imp.rosterErr = t('badFile'); else imp.roster = r;
+  } catch (e){ imp.rosterErr = t('badFile'); }
+}
+const MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+const MONTH_COLS = ['employee #','name','fund','program','hours on timesheet','charged %','timesheet %'];
+async function readMonth(file){
+  imp.month = null; imp.monthErr = '';
+  try {
+    await needXLSX();
+    const wb = XLSX.read(await file.arrayBuffer(), { type:'array' }), tabs = [];
+    for (const name of wb.SheetNames){
+      const mo = MONTHS.findIndex(m => key(name).startsWith(m)); if (mo < 0) continue;
+      const s = sheetRows(wb.Sheets[name]), h = findHeader(s.txt, MONTH_COLS); if (!h) continue;
+      const y = /\b(20\d\d)\b/.exec(name + ' ' + s.txt.slice(0, h.i).flat().join(' '));
+      tabs.push({ name, mo, h, year: y ? y[1] : '', ...s });
+    }
+    if (!tabs.length){ imp.monthErr = t('noHeader', { c: 'Employee #, Name, Fund, Program, Hours on timesheet, Charged %, Timesheet %' }); return; }
+    imp.month = { tabs, i: 0, year: tabs[0].year }; viewMonth();
+  } catch (e){ imp.monthErr = t('badFile'); }
+}
+function viewMonth(){
+  const m = imp.month, x = m.tabs[m.i]; m.view = null; if (!/^20\d\d$/.test(m.year)) return;
+  const c = x.h.col, rows = new Map(), bad = [], names = new Map(); let hand = 0;
+  const val = (v, isPct) => { if (v == null || v === '') return null; if (typeof v === 'number') return v; const s = String(v).trim(), p = s.endsWith('%'), n = Number(s.replace(/[%,]/g, '')); return s === '' ? null : p && isPct ? n / 100 : n; };
+  for (let i = x.h.i + 1; i < x.raw.length; i++){
+    const r = x.raw[i] || [], s = x.txt[i] || [], emp = String(s[c('employee #')] ?? '').trim(), name = String(s[c('name')] ?? '').trim(), fund = String(s[c('fund')] ?? '').trim();
+    if (c('actual %*') >= 0 && typeof r[c('actual %*')] === 'number') hand++;
+    if (!emp || key(name) === 'total') continue;
+    const hours = val(r[c('hours on timesheet')]), ch = val(r[c('charged %')], true), ts = val(r[c('timesheet %')], true);
+    names.set(emp, name);
+    if (!fund || [hours, ch, ts].some(v => v != null && !isFinite(v)) || [ch, ts].some(v => Math.abs(v || 0) > 2)){ bad.push(`${emp} ${name} (${x.name} ${i + 1})`); continue; }
+    const k = emp + '|' + fund, o = rows.get(k), add = (a, b) => a == null && b == null ? null : (a || 0) + (b || 0), r4 = v => v == null ? null : Math.round(v * 1e4) / 1e4;
+    rows.set(k, o ? { ...o, hours: add(o.hours, hours), charged_pct: r4(add(o.charged_pct, ch)), timesheet_pct: r4(add(o.timesheet_pct, ts)) }
+      : { emp_no: emp, fund, program: String(s[c('program')] ?? '').trim() || null, hours, charged_pct: r4(ch) || 0, timesheet_pct: r4(ts) });
+  }
+  const list = [...rows.values()], g = group(list), per = m.year + '-' + String(x.mo + 1).padStart(2, '0') + '-01', ex = periods.find(p => p.period === per);
+  m.view = { rows: list, people: g.size, bad, hand, period: per, exists: ex && ex.status, id: ex && ex.id, off: [...names].filter(([e]) => !people.has(e)).map(([e, n]) => e + ' ' + n),
+    offTotal: [...g].map(([e, l]) => [e, l.reduce((n, y) => n + y.charged_pct, 0)]).filter(([, s]) => Math.abs(s - 1) > 0.005).map(([e, s]) => `${e} ${names.get(e)}: ${pc(s)}`) };
+}
+
+/* ---------- actions ---------- */
+let liveTimer;
+function say(m){ $('live').textContent = m; clearTimeout(liveTimer); liveTimer = setTimeout(() => { $('live').textContent = ''; }, 5000); }
+const newest = es => es.map(e => ((signs.get(e) || []).slice(-1)[0] || {}).id || 0).join();
+// Before anything is signed, make sure the signer is looking at the latest version.
+async function sign(rows){
+  const es = rows.map(r => r.emp_no), before = newest(es), per = cur;
+  const fresh = group(await all(() => sb.from('ts_signoffs').select('*').eq('period_id', per)));
+  signs = fresh;
+  if (newest(es) !== before){ es.forEach(e => delete panel[e]); render(); say(t('changedSince')); return false; }
+  const { error } = await sb.from('ts_signoffs').insert(rows.map(r => ({ period_id: per, actual: null, note: null, ...r })));
+  if (error) throw error;
+  es.forEach(e => delete panel[e]); await load(); say(t('saved')); return true;
+}
+const setPeriod = async v => { const { error } = await sb.from('ts_periods').update(v).eq('id', cur); if (error) throw error; await load(); say(t('saved')); };
+function businessDays(n){ const d = new Date(); while (n > 0){ d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function pickedDivs(){ const b = [...document.querySelectorAll('[data-div]')], on = b.filter(x => x.checked).map(x => x.value); if (b.length && !on.length){ $('period-err').textContent = t('pickDiv'); return false; } return on.length === b.length ? null : on; }
+const fail = (e, k) => { panel[e].err = t(k); render(); if ($('n-' + e)) $('n-' + e).focus(); };
+
+const ACT = {
+  retry: () => boot(),
+  cancel: e => { delete panel[e]; render(); },
+  'emp-confirm': () => sign([{ emp_no: me.emp_no, role:'employee', action:'confirm' }]),
+  question: () => { panel[me.emp_no] = { kind:'question' }; render(); $('n-' + me.emp_no).focus(); },
+  'send-question': e => (panel[e].note || '').trim() ? sign([{ emp_no: e, role:'employee', action:'question', note: panel[e].note }]) : fail(e, 'needNote'),
+  'sup-confirm': e => sign([{ emp_no: e, role:'supervisor', action:'confirm' }]),
+  change: e => { panel[e] = { kind:'change', vals: lines.get(e).map(l => ({ fund: l.fund, txt: String(Math.max(0, Math.round(l.charged_pct * 10000) / 100)) })) }; render(); liveTotal(e); $('p-' + e + '-0').focus(); },
+  'add-fund': e => { const f = $('nf-' + e).value.trim(); if (!f || panel[e].vals.some(v => v.fund === f)) return; panel[e].vals.push({ fund: f, txt:'' }); render(); liveTotal(e); $('p-' + e + '-' + (panel[e].vals.length - 1)).focus(); },
+  'save-change': e => {
+    const v = typed(e), ls = lines.get(e), note = (panel[e].note || '').trim(), bad = k => { fail(e, k); liveTotal(e); };
+    if (v.some(x => !(x.pct >= 0 && x.pct <= 1))) return bad('badPct');
+    if (panel[e].vals.reduce((n, x) => n + cents(x.txt), 0) !== 10000) return bad('mustTotal');
+    if (v.every(x => gap(x.pct, (ls.find(l => l.fund === x.fund) || {}).charged_pct) < 0.00005)) return bad('sameAsCharged');
+    if (!note) return bad('needNote');
+    const extra = v.find(x => !ls.some(l => l.fund === x.fund) && x.pct > 0 && !note.includes(x.fund));
+    if (extra){ panel[e].err = t('nameFund', { f: extra.fund }); render(); liveTotal(e); return; }
+    return sign([{ emp_no: e, role:'supervisor', action:'change', note, actual: v.filter(x => x.pct > 0 || ls.some(l => l.fund === x.fund)) }]);
+  },
+  bulk: () => { panel.bulk = bulkTeam(); render(); },
+  'bulk-no': () => { delete panel.bulk; render(); },
+  'bulk-go': async () => { const b = panel.bulk; delete panel.bulk; await sign(b.map(e => ({ emp_no: e, role:'supervisor', action:'confirm' }))); },
+  accept: e => sign([{ emp_no: e, role:'review', action:'accept' }]),
+  'accept-all': () => sign(cleanSigned().map(e => ({ emp_no: e, role:'review', action:'accept' }))),
+  return: e => { panel[e] = { kind:'return' }; render(); $('n-' + e).focus(); },
+  'send-return': e => (panel[e].note || '').trim() ? sign([{ emp_no: e, role:'review', action:'return', note: panel[e].note }]) : fail(e, 'needNote'),
+  'p-open': () => { const d = pickedDivs(); if (d !== false) return setPeriod({ status:'Open', divisions: d, due: businessDays(settings.due_business_days) }); },
+  'p-divs': () => { const d = pickedDivs(); if (d !== false) return setPeriod({ divisions: d }); },
+  'p-close': () => setPeriod({ status:'Closed' }),
+  'p-reopen': () => setPeriod({ status:'Open' }),
+  copy: async () => { const l = inScope(), m = waiting(l, new Map(l.map(e => [e, statusOf(e)]))); await navigator.clipboard.writeText([...m.keys()].map(w => (people.get(w) || {}).email).filter(Boolean).join('; ')); say(t('copied')); },
+  export: () => exportMonth(),
+  'save-roster': async () => {
+    const r = imp.roster, off = $('deact') && $('deact').checked ? r.missing : [];
+    const { error } = await sb.from('ts_people').upsert(r.rows, { onConflict:'org_id,emp_no' }); if (error) throw error;
+    if (off.length){ const x = await sb.from('ts_people').update({ active:false }).eq('org_id', org).in('emp_no', off); if (x.error) throw x.error; }
+    imp.roster = null; await load(); say(t('imported'));
+  },
+  'save-month': async () => {
+    const v = imp.month.view; let id = v.id;
+    if (!id) id = (await must(sb.from('ts_periods').insert({ org_id: org, period: v.period, label: new Date(v.period + 'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}), status:'Draft', source_note:'Charged: AccuFund payroll edit report; Timesheet: OnePoint Labor Distribution' }).select('id').single())).id;
+    const { error } = await sb.rpc('ts_replace_lines', { pid: id, new_lines: v.rows }); if (error) throw error;
+    imp.month = null; cur = id; await load(); say(t('imported'));
+  }
+};
+$('app').addEventListener('click', async ev => {
+  const tb = ev.target.closest('[data-tab]');
+  if (tb){ tab = tb.dataset.tab; store.set('ts-tab', tab); open.clear(); panel = {}; try { await load(); } catch (e){ failed(); } return; }
+  const tg = ev.target.closest('[data-toggle]');
+  if (tg){ const e = tg.dataset.toggle; open.has(e) ? open.delete(e) : open.add(e); render(); if ((panel[e] || {}).kind === 'change') liveTotal(e); return; }
+  const b = ev.target.closest('button[data-act]'); if (!b || busy) return;
+  busy = true; b.disabled = true;
+  try { await ACT[b.dataset.act](b.dataset.e); }
+  catch (e){ render(); say(t('saveFail') + ' ' + (e.message || '')); }
+  finally { busy = false; if (b.isConnected) b.disabled = false; }
+});
+$('app').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.toggle){ e.preventDefault(); e.target.click(); } });
+$('app').addEventListener('input', e => {
+  if (e.target.dataset.note != null){ const k = e.target.id.slice(2); if (panel[k]) panel[k].note = e.target.value; }
+  if (e.target.dataset.pct){ panel[e.target.dataset.e].vals[e.target.dataset.pct].txt = e.target.value; liveTotal(e.target.dataset.e); }
+});
+$('app').addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.keep) panel[e.target.dataset.keep] = e.target.open; }, true);
+$('app').addEventListener('change', async e => {
+  const x = e.target;
+  if (x.id === 'msel'){ cur = Number(x.value); open.clear(); const { wait, roster, month } = panel; panel = { wait, roster, month }; try { await loadMonth(); } catch (err){ failed(); } }
+  else if (x.dataset.filt){ filt[x.dataset.filt] = x.value; render(); }
+  else if (x.id === 'roster-file' && x.files[0]){ await readRoster(x.files[0]); panel.roster = true; render(); }
+  else if (x.id === 'month-file' && x.files[0]){ await readMonth(x.files[0]); panel.month = true; render(); }
+  else if (x.id === 'm-tab'){ imp.month.i = Number(x.value); imp.month.year = imp.month.tabs[imp.month.i].year || imp.month.year; viewMonth(); render(); }
+  else if (x.id === 'm-year'){ imp.month.year = x.value.trim(); viewMonth(); render(); }
+});
+// Coming back to the app shows the latest, unless something is half typed.
+document.addEventListener('visibilitychange', () => {
+  const typing = Object.values(panel).some(p => p && p.kind) || panel.bulk || imp.roster || imp.month;
+  if (!document.hidden && !$('app').hidden && org && !busy && !typing) load().catch(() => {});
+});
+
+/* ---------- Excel export, Martinez house style ----------
+   Written by hand because the free SheetJS build cannot save fonts or fills.
+   Colors and fonts match workbook-style/martinez_xlsx.py. */
+const xesc = s => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+// style ids: 1 title, 2 subtitle, 3 header, 4 text, 5 percent, 6 hours, 7 note, 8 bold, 9-12 status fills
+const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="0.00%"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts>
+<fonts count="7"><font><sz val="9"/><name val="Arial"/></font><font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><i/><sz val="8"/><color rgb="FFD9D9D9"/><name val="Arial"/></font><font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><i/><sz val="8"/><color rgb="FF595959"/><name val="Arial"/></font><font><b/><sz val="9"/><name val="Arial"/></font><font><b/><sz val="8"/><name val="Arial"/></font></fonts>
+<fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${['1F3864','2E4E7E','C6EFCE','BDD7EE','FFEB9C','F8CBAD'].map(c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/></patternFill></fill>`).join('')}</fills>
+<borders count="2"><border/><border><left/><right/><top/><bottom style="thin"><color rgb="FFDBE6F1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>
+<cellXfs count="13"><xf/>${[[1,2,0,0,'vertical="center"'],[2,2,0,0,'vertical="center" wrapText="1"'],[3,3,0,0,'horizontal="center" vertical="center" wrapText="1"'],[0,0,1,0,'vertical="top" wrapText="1"'],[0,0,1,164,'horizontal="right" vertical="top"'],[0,0,1,165,'horizontal="right" vertical="top"'],[4,0,1,0,'vertical="top" wrapText="1"'],[5,0,0,0,'vertical="top"'],[6,4,1,0,'horizontal="center" vertical="top" wrapText="1"'],[6,5,1,0,'horizontal="center" vertical="top" wrapText="1"'],[6,6,1,0,'horizontal="center" vertical="top" wrapText="1"'],[6,7,1,0,'horizontal="center" vertical="top" wrapText="1"']].map(([f, l, b, n, a]) => `<xf numFmtId="${n}" fontId="${f}" fillId="${l}" borderId="${b}" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${a}/></xf>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function sheetXml(title, sub, heads, widths, rows, notes){
+  const n = heads.length, end = colName(n - 1), cell = (r, c, v, s) => v == null || v === '' ? `<c r="${colName(c)}${r}" s="${s}"/>` : typeof v === 'number' ? `<c r="${colName(c)}${r}" s="${s}"><v>${v}</v></c>` : `<c r="${colName(c)}${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;
+  const row = (r, cells, ht) => `<row r="${r}"${ht ? ` ht="${ht}" customHeight="1"` : ''}>${cells.join('')}</row>`, band = (r, v, s, ht) => row(r, heads.map((_, c) => cell(r, c, c ? '' : v, s)), ht);
+  const n0 = 4 + rows.length + 2;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${band(1, title, 1, 24)}${band(2, sub, 2, 30)}${row(4, heads.map((h, c) => cell(4, c, h, 3)), 28)}${rows.map((r, i) => row(5 + i, r.map(([v, s], c) => cell(5 + i, c, v, s)))).join('')}${row(n0, [cell(n0, 0, 'How to read this', 8)])}${notes.map((x, i) => row(n0 + 1 + i, [cell(n0 + 1 + i, 0, x, 7)], 28)).join('')}</sheetData>
+<mergeCells count="${2 + notes.length}"><mergeCell ref="A1:${end}1"/><mergeCell ref="A2:${end}2"/>${notes.map((_, i) => `<mergeCell ref="A${n0 + 1 + i}:${end}${n0 + 1 + i}"/>`).join('')}</mergeCells><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+}
+const CRC = (() => { const a = new Uint32Array(256); for (let i = 0; i < 256; i++){ let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; a[i] = c; } return a; })();
+function zip(files){
+  const enc = new TextEncoder(), parts = [], dir = []; let off = 0, dirLen = 0;
+  const rec = (sig, fields) => { const b = new DataView(new ArrayBuffer(4 + fields.reduce((n, f) => n + f[0], 0))); b.setUint32(0, sig, true); let p = 4; for (const [w, v] of fields){ w === 2 ? b.setUint16(p, v, true) : b.setUint32(p, v, true); p += w; } return new Uint8Array(b.buffer); };
+  for (const [name, text] of files){
+    const nm = enc.encode(name), d = enc.encode(text); let c = ~0; for (const x of d) c = CRC[(c ^ x) & 255] ^ (c >>> 8); c = ~c >>> 0;
+    const com = [[2, 20], [2, 0x800], [2, 0], [2, 0], [2, 0x21], [4, c], [4, d.length], [4, d.length], [2, nm.length], [2, 0]];
+    const h = rec(0x04034b50, com), e = rec(0x02014b50, [[2, 20], ...com, [2, 0], [2, 0], [2, 0], [4, 0], [4, off]]);
+    parts.push(h, nm, d); dir.push(e, nm); off += h.length + nm.length + d.length; dirLen += e.length + nm.length;
+  }
+  return new Blob([...parts, ...dir, rec(0x06054b50, [[2, 0], [2, 0], [2, files.length], [2, files.length], [4, dirLen], [4, off], [2, 0]])], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+async function exportMonth(){
+  await load();
+  const p = period(), en = T.en, list = inScope(), label = new Date(p.period + 'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const d = new Date(p.period + 'T12:00:00'), fy = d.getFullYear() + (d.getMonth() >= 6 ? 1 : 0);
+  const when = x => new Date(x).toLocaleString('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
+  const sig = s => s ? `${s.signer_name || s.signer_email}, ${en['a_' + s.action]}, ${when(s.signed_at)}${s.note ? '. ' + s.note : ''}` : '';
+  const fill = { accepted:9, signed:10, sup:11, emp:11, returned:12 }, rows = [], log = []; let accepted = 0;
+  for (const e of list){
+    const ls = lines.get(e), sup = last(e, 'supervisor'), st = statusOf(e), act = sup && sup.action === 'change' ? sup.actual : null, who = people.get(e) || {}; if (st === 'accepted') accepted++;
+    const all = ls.concat(act ? act.filter(a => !ls.some(l => l.fund === a.fund)).map(a => ({ fund: a.fund, program:'(not charged this month)', hours: null, charged_pct: 0, timesheet_pct: null })) : []);
+    for (const l of all) rows.push([[e, 4], [who.name || en.notOnRoster, 4], [who.division || '', 4], [l.fund, 4], [l.program, 4], [l.hours == null ? null : Number(l.hours), 6], [Number(l.charged_pct), 5], [l.timesheet_pct == null ? null : Number(l.timesheet_pct), 5],
+      [act ? pctIn(act, l.fund) : sup ? Number(l.charged_pct) : null, 5], [en['st_' + st], fill[st]], [flagsOf(e).map(f => en['f_' + f]).join(', '), 4], [sig(sup), 7], [sig(last(e, 'employee')), 7], [sig(last(e, 'review')), 7]]);
+    for (const s of signs.get(e) || []) log.push([[s.id, 4], [e, 4], [who.name || '', 4], [en['r_' + s.role], 4], [en['a_' + s.action], 4], [(s.actual || []).map(a => a.fund + ' ' + pc(a.pct)).join(', '), 4], [s.note, 7], [s.signer_name, 4], [s.signer_email, 4], [when(s.signed_at), 4]]);
+  }
+  log.sort((a, b) => a[0][0] - b[0][0]);
+  const base = `FY${fy}, unaudited, management records.`, sub = `${base} ${p.source_note || ''}. ${p.divisions ? 'Divisions: ' + p.divisions.join(', ') + '. ' : ''}Month status: ${p.status}. ${accepted} of ${list.length} people accepted. Exported ${when(Date.now())}.`;
+  const s1 = sheetXml(`PROTEUS, INC.  TIME SPLIT CONFIRMATION, ${label.toUpperCase()}`, sub, ['Employee #','Name','Division','Fund','Program','Hours on timesheet','Charged %','Timesheet %','Actual % (signed)','Status','Flags','Supervisor sign-off','Employee sign-off','Review'], [11,24,17,9,26,11,10,11,11,13,18,34,34,34], rows,
+    ['One row per person per fund. Charged % is what payroll charged. Timesheet % is what the employee\'s timesheet shows.', 'Actual % (signed) is the split the supervisor signed for: the charged split when confirmed, or the corrected split when changed. It is blank until a supervisor signs.', 'Dates and times are set by the server when each person signs and cannot be edited. The Sign-offs tab lists every action, including ones later replaced.']);
+  const s2 = sheetXml(`PROTEUS, INC.  SIGN-OFF RECORD, ${label.toUpperCase()}`, base + ' Every sign-off for the month, in the order it was made.', ['Record #','Employee #','Employee','Role','Action','Actual split','Note','Signed by','Signer email','Signed at'], [10,11,24,12,18,30,40,24,30,26], log,
+    ['Sign-offs are permanent. A correction is a new record, and the latest record for each role counts.']);
+  const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', P = 'http://schemas.openxmlformats.org/package/2006/', ct = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const blob = zip([['[Content_Types].xml', `${X}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${ct}worksheet+xml"/></Types>`],
+    ['_rels/.rels', `${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${X}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="${label.split(' ')[0]}" sheetId="1" r:id="rId1"/><sheet name="Sign-offs" sheetId="2" r:id="rId2"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', STYLES], ['xl/worksheets/sheet1.xml', s1], ['xl/worksheets/sheet2.xml', s2]]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Proteus_Time_Splits_${label.replace(' ', '_')}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/timesplits.html' }).catch(() => {});
+boot();
+</script>
+</body>
+</html>
