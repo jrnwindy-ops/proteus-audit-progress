@@ -823,7 +823,7 @@ async function exportMonth(){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Proteus_Time_Splits_${label.replace(' ', '_')}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/timesplits.html' }).catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', { scope: '/timesplits' }).catch(() => {});
 boot();
 </script>
 </body>

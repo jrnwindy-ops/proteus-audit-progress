@@ -1,4 +1,4 @@
-// Time splits page only (registered with scope /timesplits.html).
+// Time splits page only (scope /timesplits, which covers the address with and without .html).
 // HTML: network first, so a new version always wins. Icons and fonts: cache first.
 // Everything else, including every Supabase call, goes straight to the network.
 const CACHE = 'timesplits-v1';
