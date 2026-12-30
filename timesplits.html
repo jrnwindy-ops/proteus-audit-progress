@@ -195,7 +195,7 @@ const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 
 /* ---------- words, both languages ---------- */
 const T = { en: {
-  tag:'Time splits  |  Prepared by Martinez Accounting, Inc.', title:'Time splits', lede:'This helps Proteus show its grants that pay was charged correctly. It takes about a minute.',
+  tag:'Time splits  |  Prepared by Martinez Accounting, Inc.', title:'Time splits', lede:'This helps Proteus show the agencies that fund its programs that pay was charged correctly. It takes about a minute.',
   navProgress:'Audit progress', navQuestions:'Open questions', navClose:'Monthly close', navSplits:'Time splits',
   signedInAs:'Signed in as', signOut:'Sign out', otherLang:'Español', gotIt:'Got it',
   iosHint:'Tip: put this page on your phone. Tap Share, then "Add to Home Screen."',
@@ -212,14 +212,14 @@ const T = { en: {
   askChanged:'{n} changed your split for {m}. Please look at the "Corrected" column. Does it match how you actually spent your time?',
   yourSup:'Your supervisor is {n}.', yes:'Yes, this matches', agree:'I agree with this corrected split', notRight:"Something's not right",
   whatWrong:"What doesn't look right?", sendQ:'Send', cancel:'Cancel', needNote:'Please write a short note first.',
-  program:'Program', hours:'Hours', charged:'Charged', yourSheet:'Your timesheet', sheet:'Timesheet', actual:'Corrected', total:'Total', reason:'Reason',
+  program:'Program', hours:'Hours', charged:'Charged', chargedOwn:'How payroll charged it', yourSheet:'Your timesheet', sheet:'Timesheet', actual:'Corrected', total:'Total', reason:'Reason',
   noSheet:'No timesheet hours were found for this month.',
   youConfirmed:'Confirmed by you on {d}.', youAsked:'You sent a question on {d}: {n}', supConfirmed:'{n} confirmed it on {d}.',
   waitingYou:'Waiting on you', st_accepted:'Accepted', st_returned:'Returned', st_sup:'Waiting on supervisor', st_emp:'Waiting on employee', st_signed:'Signed',
   f_check:'Check', f_differs:'Differs from timesheet', f_round:'Round numbers', f_question:'Question', f_leave:'Leave',
   asCharged:'Confirm as charged', enterActual:'Enter actual split', whyDiff:'Why is this different?', save:'Save', pctFor:'Actual % for {f}',
   mustTotal:'The total must be 100%.', sameAsCharged:'This is the same as what was charged. Use "Confirm as charged" instead.', badPct:'Each percentage must be between 0 and 100.',
-  roundWarn:'Federal rules require the split to follow time actually worked, not the budget. If the timesheet is wrong, explain what happened.',
+  roundWarn:"Splits need to follow the time people actually worked, not the budget, because that's what the federal rules require. If the timesheet was coded wrong, just explain what happened so it can be fixed.",
   addProgram:'Add another program', fundCode:'Fund code', add:'Add', nameFund:'Please mention {f} in the reason and explain why it is new.', empNext:'{n} will be asked to agree with this change.', noEmail:'No email on file',
   bulkTeam:'Confirm all that match ({n})', bulkList:'You are confirming these people as charged:', bulkYes:'Confirm these {n}',
   returnedNote:'Sent back: {n}', saved:'Saved. Thank you.', saveFail:'Could not save.', changedSince:'This was just updated by someone else. Please look again before you sign.',
@@ -241,7 +241,7 @@ const T = { en: {
 }, es: {
   tag:'Distribución de tiempo  |  Preparado por Martinez Accounting, Inc.', title:'Distribución de tiempo', lede:'Esto ayuda a Proteus a demostrar a quienes otorgan los fondos que el pago se cargó correctamente. Toma más o menos un minuto.',
   navProgress:'Avance de auditoría', navQuestions:'Preguntas abiertas', navClose:'Cierre mensual', navSplits:'Distribución de tiempo',
-  signedInAs:'Sesión de', signOut:'Cerrar sesión', otherLang:'English', gotIt:'Entendido',
+  signedInAs:'Sesión iniciada como', signOut:'Cerrar sesión', otherLang:'English', gotIt:'Entendido',
   iosHint:'Consejo: ponga esta página en su teléfono. Toque Compartir y luego "Agregar a inicio".',
   loginIntro:'Escriba su correo de trabajo y le enviaremos un código para entrar.', email:'Correo de trabajo', password:'Contraseña', code:'Código de 6 dígitos',
   sendCode:'Enviarme un código', signIn:'Entrar', usePw:'Tengo una contraseña', useCode:'Mejor enviarme un código', otherEmail:'Usar otro correo',
@@ -256,14 +256,14 @@ const T = { en: {
   askChanged:'{n} cambió su distribución de {m}. Por favor revise la columna "Corregido". ¿Coincide con el tiempo que realmente trabajó en cada programa?',
   yourSup:'Su supervisor o supervisora es {n}.', yes:'Sí, coincide', agree:'Estoy de acuerdo con esta corrección', notRight:'Algo no está bien',
   whatWrong:'¿Qué es lo que no está bien?', sendQ:'Enviar', cancel:'Cancelar', needNote:'Por favor escriba primero una nota breve.',
-  program:'Programa', hours:'Horas', charged:'Cargado', yourSheet:'Su hoja de horas', sheet:'Hoja de horas', actual:'Corregido', total:'Total', reason:'Motivo',
+  program:'Programa', hours:'Horas', charged:'Cargado', chargedOwn:'Cómo lo cargó nómina', yourSheet:'Su hoja de horas', sheet:'Hoja de horas', actual:'Corregido', total:'Total', reason:'Motivo',
   noSheet:'No se encontraron horas en la hoja de horas de este mes.',
   youConfirmed:'Usted lo confirmó el {d}.', youAsked:'Usted envió una pregunta el {d}: {n}', supConfirmed:'{n} lo confirmó el {d}.',
   waitingYou:'Le toca a usted', st_accepted:'Aceptado', st_returned:'Devuelto', st_sup:'Falta supervisor', st_emp:'Falta empleado', st_signed:'Firmado',
   f_check:'Revisar', f_differs:'Distinto a la hoja de horas', f_round:'Números redondos', f_question:'Pregunta', f_leave:'Ausencia',
   asCharged:'Confirmar como se cargó', enterActual:'Escribir la distribución real', whyDiff:'¿Por qué es diferente?', save:'Guardar', pctFor:'% real para {f}',
   mustTotal:'El total debe ser 100%.', sameAsCharged:'Es igual a lo que se cargó. Use "Confirmar como se cargó".', badPct:'Cada porcentaje debe estar entre 0 y 100.',
-  roundWarn:'Las reglas federales exigen que la distribución siga el tiempo realmente trabajado, no el presupuesto. Si la hoja de horas está mal, explique qué pasó.',
+  roundWarn:'La distribución debe seguir el tiempo que la persona realmente trabajó, no el presupuesto, porque así lo exigen las reglas federales. Si la hoja de horas se codificó mal, explique qué pasó para poder corregirlo.',
   addProgram:'Agregar otro programa', fundCode:'Código del fondo', add:'Agregar', nameFund:'Por favor mencione {f} en el motivo y explique por qué es nuevo.', empNext:'Le pediremos a {n} que confirme este cambio.', noEmail:'Sin correo registrado',
   bulkTeam:'Confirmar todos los que coinciden ({n})', bulkList:'Va a confirmar a estas personas como se cargó:', bulkYes:'Confirmar a estas {n}',
   returnedNote:'Devuelto: {n}', saved:'Guardado. Gracias.', saveFail:'No se pudo guardar.', changedSince:'Alguien acaba de actualizar esto. Por favor revíselo otra vez antes de firmar.',
@@ -445,12 +445,15 @@ function render(){
   $('tabs').innerHTML = tabList().map(x => `<button type="button" role="tab" id="tab-${x}" data-tab="${x}" aria-selected="${x === tab}">${esc(t({mine:'tabMine',team:'tabTeam',manage:'tabManage'}[x]))}</button>`).join('');
   $('view').setAttribute('aria-labelledby', 'tab-' + tab);
   $('view').innerHTML = tab === 'mine' ? mineView() : tab === 'team' ? teamView() : tab === 'manage' ? manageView() : '';
+  if (tab === 'team') for (const e of open) if ((panel[e] || {}).kind === 'change') liveTotal(e);
   if (f && $(f)) $(f).focus();
 }
+// Employees see the due date only when a changed split is waiting on them. Supervisors and admins always see it.
+const showDue = () => tab !== 'mine' || reports().length > 0 || (lines.has(me.emp_no) && statusOf(me.emp_no) === 'emp');
 function picker(){
   const p = period(); if (!p) return '';
   return `<div class="months"><label for="msel">${esc(t('month'))}</label><select id="msel">${monthsFor().map(m => `<option value="${m.id}" ${m.id === cur ? 'selected' : ''}>${esc(monthName(m.period))}${tab === 'manage' ? ' (' + esc(t('p_' + m.status)) + ')' : ''}</option>`).join('')}</select>
-    ${p.due && p.status === 'Open' ? `<span class="lede">${esc(t('due', { d: day(p.due) }))}</span>` : ''}</div>`;
+    ${p.due && p.status === 'Open' && showDue() ? `<span class="lede">${esc(t('due', { d: day(p.due) }))}</span>` : ''}</div>`;
 }
 // The same table everywhere: program, hours, charged, timesheet, and the corrected split if there is one.
 function splitTable(e, own){
@@ -458,7 +461,7 @@ function splitTable(e, own){
   const act = sup && sup.action === 'change' ? sup.actual : null;
   const rows = ls.concat(act ? act.filter(a => !ls.some(l => l.fund === a.fund)).map(a => ({ fund: a.fund, program: '', hours: null, charged_pct: 0, timesheet_pct: null })) : []);
   const sum = k => ls.reduce((n, l) => n + (Number(l[k]) || 0), 0);
-  return `<table class="sp"><thead><tr><th scope="col">${esc(t('program'))}</th><th scope="col">${esc(t('hours'))}</th><th scope="col">${esc(t('charged'))}</th><th scope="col">${esc(t(own ? 'yourSheet' : 'sheet'))}</th>${act ? `<th scope="col">${esc(t('actual'))}</th>` : ''}</tr></thead><tbody>
+  return `<table class="sp"><thead><tr><th scope="col">${esc(t('program'))}</th><th scope="col">${esc(t('hours'))}</th><th scope="col">${esc(t(own ? 'chargedOwn' : 'charged'))}</th><th scope="col">${esc(t(own ? 'yourSheet' : 'sheet'))}</th>${act ? `<th scope="col">${esc(t('actual'))}</th>` : ''}</tr></thead><tbody>
     ${rows.map(l => `<tr><td>${esc(l.program || l.fund)}<small>${esc(l.fund)}</small></td><td>${num(l.hours)}</td><td>${pc(l.charged_pct)}</td><td>${pc(l.timesheet_pct)}</td>${act ? `<td class="act">${pc(pctIn(act, l.fund))}</td>` : ''}</tr>`).join('')}
     <tr class="tot"><td>${esc(t('total'))}</td><td>${num(sum('hours'))}</td><td>${pcTotal(sum('charged_pct'))}</td><td>${pcTotal(sum('timesheet_pct'))}</td>${act ? `<td>${pcTotal(act.reduce((n, a) => n + a.pct, 0))}</td>` : ''}</tr></tbody></table>
     ${ls.every(l => l.timesheet_pct == null || (!Number(l.timesheet_pct) && !Number(l.hours))) ? `<p class="q-meta">${esc(t('noSheet'))}</p>` : ''}
